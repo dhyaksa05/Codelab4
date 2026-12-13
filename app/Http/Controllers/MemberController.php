@@ -21,7 +21,7 @@ class MemberController extends Controller
     {
         return new MemberResource($member->load('books'));
     }
-
+    //4
     public function borrowBook(Request $request, Member $member)
     {
         $request->validate([
@@ -29,7 +29,6 @@ class MemberController extends Controller
         ]);
 
         return DB::transaction(function () use ($request, $member) {
-            // Kuncibaris buku selama transaksi berlangsung
             $book = Book::where('id', $request->book_id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -52,7 +51,7 @@ class MemberController extends Controller
         });
     }
 
-
+    //5
     public function returnBook(Member $member, Book $book)
     {
         if ($book->member_id !== $member->id) {

@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class MemberResource extends JsonResource
 {
     public function toArray(Request $request): array
-    {
+    {   //7
         return [
             'id' => $this->id,
             'name' => $this->name,

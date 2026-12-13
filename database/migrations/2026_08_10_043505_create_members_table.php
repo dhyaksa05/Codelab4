@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-    {
+    {   //1
         Schema::create('members', function (Blueprint $table) {
             $table->id();
             $table->string('name');

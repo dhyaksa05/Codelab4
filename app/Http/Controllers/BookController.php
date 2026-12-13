@@ -5,9 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Resources\BookResource;
-
-// Controller ini sudah LENGKAP - tidak perlu diubah.
-// Gunakan sebagai referensi format penulisan Controller CRUD standar.
+use Illuminate\Support\Facades\Storage;
 
 class BookController extends Controller
 {
@@ -25,18 +23,40 @@ class BookController extends Controller
 
     public function store(StoreBookRequest $request)
     {
-        $book = Book::create($request->validated());
+        $data = $request->validated();
+
+        // validated() berisi objek UploadedFile untuk 'file_path',
+        // jadi diganti dengan path hasil simpan di disk public (storage/app/public/books)
+        if ($request->hasFile('file_path')) {
+            $data['file_path'] = $request->file('file_path')->store('books', 'public');
+        }
+
+        $book = Book::create($data);
         return (new BookResource($book))->response()->setStatusCode(201);
     }
 
     public function update(StoreBookRequest $request, Book $book)
     {
-        $book->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            // Hapus file lama supaya storage tidak menumpuk
+            if ($book->file_path) {
+                Storage::disk('public')->delete($book->file_path);
+            }
+            $data['file_path'] = $request->file('file_path')->store('books', 'public');
+        }
+
+        $book->update($data);
         return new BookResource($book);
     }
 
     public function destroy(Book $book)
     {
+        if ($book->file_path) {
+            Storage::disk('public')->delete($book->file_path);
+        }
+
         $book->delete();
         return response()->json(['message' => 'Buku berhasil dihapus']);
     }
